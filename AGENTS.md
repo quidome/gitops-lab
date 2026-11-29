@@ -12,7 +12,6 @@ GitOps-managed home lab Kubernetes infrastructure running on k3s with NixOS. Use
 
 - **infrastructure/** - Helmfile-based infrastructure (gitops, security, networking, storage, observability, hardware realms)
 - **applications/** - Active user applications deployed via Helmfile (file-sharing/syncthing, home-automation/mosquitto, home-automation/saic-mqtt-gateway, home-automation/hass, home-automation/zigbee2mqtt)
-- **manual/** - Work-in-progress configurations not yet automated
 
 ### Technology Stack
 
