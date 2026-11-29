@@ -1,0 +1,54 @@
+# Alerts on ArgoCD apps. All are warnings: they go to Pushover without sound.
+# Needs controller.metrics in ../values.yaml.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-apps
+  namespace: {{ .Release.Namespace }}
+spec:
+  groups:
+    - name: argocd-apps
+      rules:
+        - alert: ArgoAppUnhealthy
+          expr: argocd_app_info{health_status=~"Degraded|Missing"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: ArgoCD app {{ "{{ $labels.name }}" }} is {{ "{{ $labels.health_status }}" }}
+            description: >-
+              The app {{ "{{ $labels.name }}" }} has health status {{ "{{ $labels.health_status }}" }}
+              for 15 minutes. Check it with `kubectl -n gitops get application {{ "{{ $labels.name }}" }}`.
+        - alert: ArgoAppOutOfSync
+          # Unknown is a comparison error, for example a render that fails.
+          expr: argocd_app_info{sync_status=~"OutOfSync|Unknown"} == 1
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: ArgoCD app {{ "{{ $labels.name }}" }} is {{ "{{ $labels.sync_status }}" }}
+            description: >-
+              The app {{ "{{ $labels.name }}" }} has sync status {{ "{{ $labels.sync_status }}" }}
+              for 1 hour. A merged change is not live: sync it (`just sync {{ "{{ $labels.name }}" }}`)
+              or read the error in the app status.
+        - alert: ArgoAppSyncFailed
+          # Catches failed automatic syncs, which nobody watches.
+          expr: increase(argocd_app_sync_total{phase=~"Error|Failed"}[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: ArgoCD sync of {{ "{{ $labels.name }}" }} failed
+            description: >-
+              A sync of the app {{ "{{ $labels.name }}" }} ended with phase {{ "{{ $labels.phase }}" }}
+              in the last 15 minutes. Read `.status.operationState.message` of the app.
+        - alert: ArgoMetricsMissing
+          # Without these metrics the alerts above can never fire.
+          expr: absent(argocd_app_info)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: No ArgoCD app metrics in Prometheus
+            description: >-
+              Prometheus has no argocd_app_info for 15 minutes. The ArgoCD application controller
+              is down or is not scraped, so the ArgoCD alerts do not work.

@@ -65,3 +65,19 @@ Render through the existing Helmfile/Vals workflow and confirm:
 - The client secret is referenced through `argocd-secret`, not embedded in Git.
 - The local administrator remains enabled.
 - Group mappings are present in `argocd-rbac-cm`.
+
+## Alerts
+
+The application controller exposes metrics (`controller.metrics` in `values.yaml`), and Prometheus
+scrapes them through a ServiceMonitor. `resources/templates/prometheus-rule.yaml` has four warning
+alerts (Pushover without sound):
+
+| Alert | When |
+|---|---|
+| `ArgoAppUnhealthy` | An app is `Degraded` or `Missing` for 15 minutes |
+| `ArgoAppOutOfSync` | An app is `OutOfSync` or `Unknown` (comparison error) for 1 hour |
+| `ArgoAppSyncFailed` | A sync ended with `Error` or `Failed` in the last 15 minutes (catches automatic syncs) |
+| `ArgoMetricsMissing` | Prometheus has no ArgoCD app metrics for 15 minutes |
+
+ArgoCD's own notifications controller stays off: all alerts go through Alertmanager, so silences in
+Karma work for them too.
