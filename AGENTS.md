@@ -89,8 +89,8 @@ helm install cilium cilium/cilium -n kube-system \
 
 # ArgoCD
 kubectl create namespace gitops
-helmfile -f infrastructure/gitops/argocd/helmfile.yaml apply
-kubectl apply -f infrastructure/applicationset.yaml
+helmfile -f infrastructure/gitops/argocd/helmfile.yaml.gotmpl apply
+# The app argocd-managed-apps (part of this release) then creates the ApplicationSets
 ```
 
 ### Common Tasks
