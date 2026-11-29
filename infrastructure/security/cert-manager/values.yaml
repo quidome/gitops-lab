@@ -1,8 +1,8 @@
-# Add leader election namespace to prevent RBAC permissions errors
+# Leader election in the namespace cert-manager runs in (the ArgoCD destination).
+# The chart default is kube-system. Never a namespace that nothing in git creates.
 global:
   leaderElection:
-    # This should be the same namespace cert-manager is installed into
-    namespace: cert-manager
+    namespace: security
 crds:
   enabled: true
   keep: true

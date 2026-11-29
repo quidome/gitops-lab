@@ -4,13 +4,13 @@ repositories:
 
 releases:
   - name: cert-manager
-    namespace: cert-manager
+    namespace: security
     chart: jetstack/cert-manager
     version: v1.21.3
     values:
       - values.yaml
   - name: cert-manager-resources
-    namespace: cert-manager
+    namespace: security
     chart: ./resources
     values:
       - cloudflare:
