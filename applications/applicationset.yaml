@@ -16,6 +16,18 @@ spec:
         revision: main
         directories:
           - path: applications/*/*
+  # Apps in this list sync by themselves (prune and self-heal). All other apps
+  # sync by hand (just sync <app>). See docs/decisions/0006-automatic-sync-per-app.md.
+  # Add a path as one quoted line, for example "applications/productivity/freshrss".
+  templatePatch: |
+    {{- if has .path.path (list
+        ) }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}
   template:
     metadata:
       name: "{{ .path.basename }}"

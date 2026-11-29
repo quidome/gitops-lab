@@ -70,7 +70,8 @@ Use upstream charts when:
 - Infrastructure and applications use ApplicationSet with Helmfile plugin (`infrastructure/*/*`, `applications/*/*`)
 - All ApplicationSets implement retry logic and server-side apply
 - Apps sync by hand (`just sync <app>`), except the paths in the list in the `templatePatch` of each
-  ApplicationSet: those sync by themselves with prune and self-heal (now: `infrastructure/gitops/argocd`).
+  ApplicationSet: those sync by themselves with prune and self-heal (now: `infrastructure/gitops/argocd`;
+  the list in `applications/applicationset.yaml` is empty).
   Rules for the list: `docs/decisions/0006-automatic-sync-per-app.md`
 
 **ArgoCD Configuration:**
