@@ -34,6 +34,17 @@ A k3s cluster on NixOS. ArgoCD deploys every infrastructure part (`infrastructur
 | `applications/productivity/team/postgresql-chart` | The team database (StatefulSet `team-postgresql`) and its nightly encrypted dump (CronJob, NFS volume, alert) | `truenas-iscsi`, `truenas-nfs`, kube-prometheus-stack |
 
 ## Patterns to follow
+### How ArgoCD creates and deletes apps
+- `argocd-managed-apps` (in `infrastructure/gitops/argocd/resources`) is the only app with automatic
+  sync, prune and self-heal. It applies the files `applicationset.yaml` of gitops-lab and gitops-apps.
+- Each ApplicationSet makes one app for each folder `<realm>/<component>`. The app is named after the
+  component; the namespace is the realm.
+- The ApplicationSets have `preserveResourcesOnDeletion: true`. When an app goes away (folder renamed,
+  moved or removed, or an `applicationset.yaml` removed or broken), its resources stay in the cluster.
+  Without it, the resources finalizer on each app would delete the running service.
+- So after a rename, move or removal of a folder, delete the old resources by hand.
+- Deleting an app by hand (`kubectl delete application`) still deletes its resources.
+
 ### Database backups (decision 0001)
 For each PostgreSQL database that keeps data. Reference: `applications/productivity/team/postgresql-chart`
 (`templates/backup-*.yaml`) and `docs/services/team-database.md`.

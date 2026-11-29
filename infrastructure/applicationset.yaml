@@ -6,6 +6,10 @@ metadata:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
   goTemplate: true
+  # Deleting a generated app (folder renamed or removed, this file broken) must not
+  # delete the resources it deployed. See docs/architecture.md.
+  syncPolicy:
+    preserveResourcesOnDeletion: true
   generators:
     - git:
         repoURL: https://github.com/quidome/gitops-lab.git
