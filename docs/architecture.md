@@ -35,8 +35,10 @@ A k3s cluster on NixOS. ArgoCD deploys every infrastructure part (`infrastructur
 
 ## Patterns to follow
 ### How ArgoCD creates and deletes apps
-- `argocd-managed-apps` (in `infrastructure/gitops/argocd/resources`) is the only app with automatic
-  sync, prune and self-heal. It applies the files `applicationset.yaml` of gitops-lab and gitops-apps.
+- `argocd-managed-apps` (in `infrastructure/gitops/argocd/resources`) syncs by itself, with prune and
+  self-heal. It applies the files `applicationset.yaml` of gitops-lab and gitops-apps.
+- The apps that the ApplicationSets make sync by hand, except the paths in the list in the
+  `templatePatch` of each ApplicationSet (decision 0006).
 - Each ApplicationSet makes one app for each folder `<realm>/<component>`. The app is named after the
   component; the namespace is the realm.
 - The ApplicationSets have `preserveResourcesOnDeletion: true`. When an app goes away (folder renamed,
