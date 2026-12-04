@@ -21,6 +21,7 @@ spec:
   templatePatch: |
     {{- if has .path.path (list
           "infrastructure/gitops/argocd"
+          "infrastructure/gitops/renovate"
         ) }}
     spec:
       syncPolicy:
