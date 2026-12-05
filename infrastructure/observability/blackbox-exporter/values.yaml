@@ -53,15 +53,6 @@ config:
         valid_rcodes: [NOERROR]
         transport_protocol: udp
         preferred_ip_protocol: ip4
-    dns_pihole_k8s_udp:
-      prober: dns
-      timeout: 5s
-      dns:
-        query_name: grafana.quido.me
-        query_type: A
-        valid_rcodes: [NOERROR]
-        transport_protocol: udp
-        preferred_ip_protocol: ip4
     icmp:
       prober: icmp
       timeout: 5s

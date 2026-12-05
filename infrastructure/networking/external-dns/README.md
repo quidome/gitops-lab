@@ -2,23 +2,20 @@
 
 This component publishes DNS records for `quido.me` from Gateway API `HTTPRoute` resources.
 
-## Destinations
+## Destination
 
-- `external-dns-pihole-a` -> Pi-hole A
-- `external-dns-pihole-b` -> Pi-hole B
-- `external-dns-pihole-c` -> Pi-hole C
 - `external-dns-technitium` -> Technitium via RFC2136
 
-## Shared config
+## Config
 
 Defined in `values.yaml`:
 
-- provider: `pihole` by default
+- provider: `rfc2136`
 - policy: `sync`
 - source: `gateway-httproute`
 - domain filter: `quido.me`
 
-The Technitium release overrides the provider to `rfc2136` in `helmfile.yaml.gotmpl`.
+The Technitium server, zone and TSIG settings are in `helmfile.yaml.gotmpl`.
 
 ## Vault secrets
 
@@ -26,7 +23,6 @@ Path:
 - `kv/networking/external-dns`
 
 Keys:
-- `EXTERNAL_DNS_PIHOLE_PASSWORD`
 - `EXTERNAL_DNS_RFC2136_TSIG_SECRET`
 
 ## Technitium notes

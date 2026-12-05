@@ -68,54 +68,6 @@ probes:
       probe_type: dns
       scope: isp
       ip_family: ipv4
-  piholeVipDns:
-    enabled: false  # Pi-holes switched off (Vikunja #63)
-    name: pihole-vip-dns
-    module: dns_pihole_k8s_udp
-    jobName: blackbox-pihole-vip-dns
-    targets:
-      - 172.16.40.53:53
-    labels:
-      probe_type: dns
-      scope: lan
-      service: pihole
-      instance_name: pihole-vip
-  piholeADns:
-    enabled: false  # Pi-holes switched off (Vikunja #63)
-    name: pihole-a-dns
-    module: dns_pihole_k8s_udp
-    jobName: blackbox-pihole-a-dns
-    targets:
-      - 172.16.40.57:53
-    labels:
-      probe_type: dns
-      scope: lan
-      service: pihole
-      instance_name: pihole-a
-  piholeBDns:
-    enabled: false  # Pi-holes switched off (Vikunja #63)
-    name: pihole-b-dns
-    module: dns_pihole_k8s_udp
-    jobName: blackbox-pihole-b-dns
-    targets:
-      - 172.16.40.56:53
-    labels:
-      probe_type: dns
-      scope: lan
-      service: pihole
-      instance_name: pihole-b
-  piholeCDns:
-    enabled: false  # Pi-holes switched off (Vikunja #63)
-    name: pihole-c-dns
-    module: dns_pihole_k8s_udp
-    jobName: blackbox-pihole-c-dns
-    targets:
-      - 172.16.40.55:53
-    labels:
-      probe_type: dns
-      scope: lan
-      service: pihole
-      instance_name: pihole-c
   routerRt01Icmp:
     enabled: true
     name: router-rt01-icmp

@@ -1,4 +1,4 @@
-provider: pihole
+provider: rfc2136
 policy: sync
 sources: ["gateway-httproute"]
 triggerLoopOnEvent: true
