@@ -7,9 +7,11 @@ domainFilters: ["quido.me"]
 # routes in networking/gateway, which have no hostnames).
 labelFilter: external-dns!=ignore
 
+# 64Mi was too small: the process stalled at its limit and could not start
+# after a node reboot (Vikunja #136).
 resources:
   requests:
     cpu: 10m
-    memory: 64Mi
+    memory: 128Mi
   limits:
-    memory: 64Mi
+    memory: 128Mi
