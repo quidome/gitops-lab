@@ -12,14 +12,14 @@
       "type": "stat",
       "title": "Technitium probe",
       "gridPos": {"h": 4, "w": 12, "x": 0, "y": 0},
-      "targets": [{"expr": "probe_success{job=\"blackbox-technitium-dns\"}", "legendFormat": "technitium"}]
+      "targets": [{"expr": "probe_success{job=\"blackbox-technitium-dns\"}", "legendFormat": "technitium {{instance}}"}]
     },
     {
       "type": "stat",
       "title": "Technitium latency",
       "gridPos": {"h": 4, "w": 12, "x": 12, "y": 0},
       "fieldConfig": {"defaults": {"unit": "s"}},
-      "targets": [{"expr": "probe_duration_seconds{job=\"blackbox-technitium-dns\"}", "legendFormat": "technitium"}]
+      "targets": [{"expr": "probe_duration_seconds{job=\"blackbox-technitium-dns\"}", "legendFormat": "technitium {{instance}}"}]
     },
     {
       "type": "stat",
@@ -65,7 +65,7 @@
       "title": "DNS probe latency by endpoint",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
       "fieldConfig": {"defaults": {"unit": "s"}},
-      "targets": [{"expr": "label_replace(probe_duration_seconds{job=~\"blackbox-(pihole-(vip|[abc])|technitium)-dns\"}, \"endpoint\", \"$1\", \"job\", \"blackbox-(.+)-dns\")", "legendFormat": "{{endpoint}}"}]
+      "targets": [{"expr": "label_replace(probe_duration_seconds{job=~\"blackbox-(pihole-(vip|[abc])|technitium)-dns\"}, \"endpoint\", \"$1\", \"job\", \"blackbox-(.+)-dns\")", "legendFormat": "{{endpoint}} {{instance}}"}]
     },
     {
       "type": "timeseries",

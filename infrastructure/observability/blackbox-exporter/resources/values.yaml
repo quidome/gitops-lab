@@ -51,6 +51,7 @@ probes:
     jobName: blackbox-technitium-dns
     targets:
       - 172.16.40.78:53
+      - 172.16.40.79:53
     labels:
       probe_type: dns
       scope: lan
