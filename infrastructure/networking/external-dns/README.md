@@ -39,4 +39,4 @@ For the RFC2136 destination to work with ExternalDNS TXT ownership records, the 
 
 `policy: sync` also requires zone transfer support, so the RFC2136 config includes:
 
-- `--rfc2136-tsig-axfr`
+- `--rfc2136-axfr`
