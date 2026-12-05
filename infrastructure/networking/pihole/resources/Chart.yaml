@@ -1,5 +1,0 @@
-apiVersion: v2
-name: pihole-resources
-description: Pihole additional resources (HTTPRoute)
-type: application
-version: 0.1.0

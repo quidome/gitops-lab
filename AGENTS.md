@@ -16,7 +16,7 @@ GitOps-managed home lab Kubernetes infrastructure running on k3s with NixOS. Use
 ### Technology Stack
 
 - **Kubernetes**: k3s on NixOS
-- **Networking**: Cilium (kube-proxy replacement), Gateway API, External DNS, Pi-hole
+- **Networking**: Cilium (kube-proxy replacement), Gateway API, External DNS (writes records to Technitium)
 - **GitOps**: ArgoCD with ApplicationSets
 - **Templating**: Helmfile with Vals for secret injection
 - **Storage**: Democratic-CSI with TrueNAS (iSCSI and NFS backends)
@@ -175,8 +175,7 @@ infrastructure/
 │   └── cilium/            ✓ migrated
 ├── networking/          # DNS, ingress
 │   ├── external-dns/      ✓ migrated
-│   ├── gateway/           ✓ migrated
-│   └── pihole/            ✓ migrated
+│   └── gateway/           ✓ migrated
 ├── democratic-csi/      # CSI drivers, storage classes
 │   └── democratic-csi/    ✓ migrated
 ├── observability/       # Metrics, logging, tracing
@@ -232,7 +231,7 @@ kv/<realm>/<application>
 | `kv/home-automation/mosquitto` | `passwordfile` | mosquitto |
 | `kv/home-automation/hass` | `PROMETHEUS_TOKEN` | hass (Prometheus scraping) |
 | `kv/home-automation/saic-mqtt-gateway` | `SAIC_USER`, `SAIC_PASSWORD`, etc. | saic-mqtt-gateway |
-| `kv/networking/external-dns` | `EXTERNAL_DNS_PIHOLE_PASSWORD` | external-dns |
+| `kv/networking/external-dns` | `EXTERNAL_DNS_RFC2136_TSIG_SECRET` | external-dns |
 | `kv/security/cert-manager` | `api-token`, `email` | cert-manager |
 | `kv/storage/democratic-csi-iscsi` | `driver-config-file.yaml` | democratic-csi |
 | `kv/storage/democratic-csi-nfs` | `driver-config-file.yaml` | democratic-csi |

@@ -3,53 +3,13 @@ repositories:
     url: https://kubernetes-sigs.github.io/external-dns
 
 releases:
-  - name: external-dns-pihole-a
-    namespace: networking
-    chart: external-dns/external-dns
-    version: 1.24.0
-    values:
-      - values.yaml
-      - replicaCount: 0  # Pi-holes switched off (Vikunja #63)
-        extraArgs:
-          - --pihole-server=http://pihole-a-web.networking.svc.cluster.local
-        env:
-          - name: EXTERNAL_DNS_PIHOLE_PASSWORD
-            value: {{ fetchSecretValue "ref+vault://kv/networking/external-dns#EXTERNAL_DNS_PIHOLE_PASSWORD" | quote }}
-
-  - name: external-dns-pihole-b
-    namespace: networking
-    chart: external-dns/external-dns
-    version: 1.24.0
-    values:
-      - values.yaml
-      - replicaCount: 0  # Pi-holes switched off (Vikunja #63)
-        extraArgs:
-          - --pihole-server=http://pihole-b-web.networking.svc.cluster.local
-        env:
-          - name: EXTERNAL_DNS_PIHOLE_PASSWORD
-            value: {{ fetchSecretValue "ref+vault://kv/networking/external-dns#EXTERNAL_DNS_PIHOLE_PASSWORD" | quote }}
-
-  - name: external-dns-pihole-c
-    namespace: networking
-    chart: external-dns/external-dns
-    version: 1.24.0
-    values:
-      - values.yaml
-      - replicaCount: 0  # Pi-holes switched off (Vikunja #63)
-        extraArgs:
-          - --pihole-server=http://pihole-c-web.networking.svc.cluster.local
-        env:
-          - name: EXTERNAL_DNS_PIHOLE_PASSWORD
-            value: {{ fetchSecretValue "ref+vault://kv/networking/external-dns#EXTERNAL_DNS_PIHOLE_PASSWORD" | quote }}
-
   - name: external-dns-technitium
     namespace: networking
     chart: external-dns/external-dns
     version: 1.24.0
     values:
       - values.yaml
-      - provider: rfc2136
-        extraArgs:
+      - extraArgs:
           - --rfc2136-host=172.16.40.78
           - --rfc2136-port=53
           - --rfc2136-zone=quido.me
