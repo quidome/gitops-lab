@@ -233,8 +233,8 @@ kv/<realm>/<application>
 | `kv/home-automation/saic-mqtt-gateway` | `SAIC_USER`, `SAIC_PASSWORD`, etc. | saic-mqtt-gateway |
 | `kv/networking/external-dns` | `EXTERNAL_DNS_RFC2136_TSIG_SECRET` | external-dns |
 | `kv/security/cert-manager` | `api-token`, `email` | cert-manager |
-| `kv/storage/democratic-csi-iscsi` | `driver-config-file.yaml` | democratic-csi |
-| `kv/storage/democratic-csi-nfs` | `driver-config-file.yaml` | democratic-csi |
+| `kv/democratic-csi/iscsi` | `driver-config-file.yaml` | democratic-csi |
+| `kv/democratic-csi/nfs` | `driver-config-file.yaml` | democratic-csi |
 | `kv/home-automation/zigbee2mqtt` | `secret.yaml` | zigbee2mqtt |
 | `kv/observability/truenas-exporter` | `API_KEY` | truenas-exporter |
 | `kv/productivity/vikunja` | `POSTGRES_PASSWORD`, `SERVICE_SECRET`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | vikunja |
