@@ -1,0 +1,36 @@
+# Alerts on the DNS probes of Technitium net1 and net2 (probe technitiumDns in
+# ../values.yaml). One server down: clients still have the other (warning).
+# Both down: no internal names for lan, srv and pods (critical).
+# Recovery steps: docs/services/dns.md.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "blackbox-probes.fullname" . }}-dns
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "blackbox-probes.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: dns-probes
+      rules:
+        - alert: TechnitiumDNSDown
+          expr: probe_success{job="blackbox-technitium-dns"} == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS server {{ "{{ $labels.instance }}" }} does not answer
+            description: >-
+              Technitium at {{ "{{ $labels.instance }}" }} has not answered grafana.quido.me with
+              the internal gateway address for 5 minutes. Clients use the other server. Check the
+              VM (net1 on pve2, net2 on pve3). See docs/services/dns.md.
+        - alert: TechnitiumDNSAllDown
+          expr: max(probe_success{job="blackbox-technitium-dns"}) == 0
+          for: 3m
+          labels:
+            severity: critical
+          annotations:
+            summary: Both DNS servers net1 and net2 do not answer
+            description: >-
+              No Technitium server answers. Devices on lan and srv and pods have no internal
+              names. Follow "net1 and net2 both down" in docs/services/dns.md.
