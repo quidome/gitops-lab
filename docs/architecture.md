@@ -77,6 +77,12 @@ receivers in `secrets.yaml.gotmpl`.
 - Never use Pushover priority 2 (emergency): Pushover repeats it every minute until it is acknowledged. It is the Alertmanager default, so each Pushover receiver sets `priority`.
 - A known problem that takes days to fix: silence the alert in Karma until the fix, with the task number in the comment. Do not raise `repeat_interval` for it.
 
+### DNS (decision 0007)
+DNS for users and nodes runs outside the cluster, on Technitium VMs net1 (pve2) and net2 (pve3),
+maintained in nixos-config. The cluster only writes the `quido.me` names of its services to net1
+(external-dns), and CoreDNS forwards `quido.me` from pods to net1 and net2. Details and recovery
+steps: `docs/services/dns.md`.
+
 ## Known technical debt
 - The database backup job installs `age` from the Alpine package mirror at each run, in an init container that runs as root (`backup.installImage`). It needs the internet at night. Fix: our own image with `pg_dump` and `age` (Vikunja).
 - The team database dumps are on TrueNAS only, the same system as the database volume, so they are not yet a backup in the meaning of `docs/language.md`. Fix: an off-site copy (Vikunja).
