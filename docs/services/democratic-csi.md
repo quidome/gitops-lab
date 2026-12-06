@@ -27,7 +27,20 @@ is outside the cluster nodes.
   is deleted by Kubernetes. To delete a volume, follow [Delete a volume](#delete-a-volume).
 - Snapshots of `datapool/k8s` are made by TrueNAS, not by the cluster (the cluster has no
   `VolumeSnapshot` API). They are the local part of the backup class `offsite`
-  (`docs/decisions/0005-backup-class-per-nas-dataset.md`).
+  (`docs/decisions/0005-backup-class-per-nas-dataset.md`). Four periodic snapshot tasks
+  (TrueNAS **Data Protection > Periodic Snapshot Tasks**), all on `datapool/k8s` with its child
+  datasets and the naming schema `auto-%Y-%m-%d_%H-%M`, differ only in how long they keep a
+  snapshot:
+
+  | Task id | Keeps snapshots for |
+  |---|---|
+  | 2 | 1 hour |
+  | 3 | 1 day |
+  | 4 | 2 weeks |
+  | 5 | 8 weeks |
+
+  Data that changes much (Prometheus) uses far more space in snapshots than live. On 2026-12-06
+  snapshots used about 75 GB of the 137 GB in `datapool/k8s`.
 
 ## Why the driver cannot delete volumes
 If the reclaim policy of a PV is set to `Delete`, the controller tries to delete the dataset, and
@@ -35,7 +48,12 @@ fails with `filesystem has dependent snapshots` (logged as an error for `DeleteV
 event `VolumeFailedDelete` on the PV). The driver refuses to delete a dataset when one of its
 snapshots has the ZFS user property `democratic-csi:managed_resource=true`
 (`src/driver/freenas/api.js`, `DeleteVolume`). There is no driver option to change this. The
-snapshots that TrueNAS makes have this property, so each volume with a snapshot is refused.
+driver sets this property on each dataset it makes, and a ZFS snapshot inherits the user
+properties of its dataset. So the TrueNAS snapshots look like snapshots of the driver
+(`zfs get democratic-csi:managed_resource <dataset>@auto-...` gives `true`, source
+`inherited from <dataset>`), and each volume with a snapshot is refused. As the snapshot tasks
+cover all of `datapool/k8s` (on 2026-12-06 the Prometheus volume had a new snapshot every
+15 minutes), every volume has snapshots.
 
 Do not try to delete a volume through the driver. Delete it by hand, as below.
 
