@@ -1,0 +1,5 @@
+apiVersion: v2
+name: external-dns-resources
+description: Alert rules for external-dns (the upstream chart has none)
+type: application
+version: 0.1.0

@@ -1,0 +1,45 @@
+# Alerts on external-dns. Needs serviceMonitor.enabled in ../../values.yaml.
+# From 2026-10-04 to 2026-11-24 every run failed and nobody saw it (Vikunja #47).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: external-dns
+  namespace: {{ .Release.Namespace }}
+spec:
+  groups:
+    - name: external-dns
+      rules:
+        - alert: ExternalDNSSyncFailing
+          # Counts failed runs in a row; 0 after each good run.
+          expr: external_dns_controller_consecutive_soft_errors > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: external-dns cannot write the quido.me records
+            description: >-
+              {{ "{{ $labels.job }}" }} has failed every run for 30 minutes
+              ({{ "{{ $value }}" }} failed runs in a row). New or changed service names do not reach
+              Technitium. Read the error with
+              `kubectl -n networking logs deploy/external-dns-technitium`. See docs/services/dns.md.
+        - alert: ExternalDNSSyncStale
+          # Also catches a process that hangs without counting errors.
+          expr: time() - external_dns_controller_last_sync_timestamp_seconds > 3600
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: external-dns has not synced for more than 1 hour
+            description: >-
+              The last good sync of {{ "{{ $labels.job }}" }} is more than 1 hour ago. Read
+              `kubectl -n networking logs deploy/external-dns-technitium`. See docs/services/dns.md.
+        - alert: ExternalDNSDown
+          expr: absent(up{job="external-dns-technitium"} == 1)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: external-dns is not running or cannot be scraped
+            description: >-
+              Prometheus has no metrics from external-dns-technitium for 15 minutes. Check
+              `kubectl -n networking get pods` and the app `external-dns` in ArgoCD.

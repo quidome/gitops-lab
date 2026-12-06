@@ -58,8 +58,19 @@ The internal answer for `quido.me` names is the address of the internal gateway
 - blackbox-exporter asks each Technitium server for `grafana.quido.me` each scrape (job
   `blackbox-technitium-dns`, module `dns_technitium_udp`). The results are on the Grafana
   dashboards "DNS Overview" and "Network Probes".
-- **There is no alert yet** for a failed DNS probe, and none for failed external-dns runs
-  (task #47). A DNS server that is down is only visible on the dashboards.
+- Prometheus scrapes the metrics of external-dns (ServiceMonitor `external-dns-technitium`).
+- Alerts:
+
+  | Alert | When | Severity |
+  |---|---|---|
+  | `TechnitiumDNSDown` | one server fails its probe for 5 min | warning (Pushover, no sound) |
+  | `TechnitiumDNSAllDown` | net1 and net2 both fail for 3 min | critical (Pushover) |
+  | `ExternalDNSSyncFailing` | every external-dns run fails for 30 min | warning |
+  | `ExternalDNSSyncStale` | no good external-dns sync for more than 1 hour | warning |
+  | `ExternalDNSDown` | no external-dns metrics for 15 min | warning |
+
+  The rules are in `infrastructure/observability/blackbox-exporter/resources/templates/prometheus-rule.yaml`
+  and `infrastructure/networking/external-dns/resources/templates/prometheus-rule.yaml`.
 
 ## Secrets
 - Vault `kv/networking/external-dns`, key `EXTERNAL_DNS_RFC2136_TSIG_SECRET`: the TSIG secret with
