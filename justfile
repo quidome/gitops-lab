@@ -38,8 +38,12 @@ sync app:
     #!/usr/bin/env bash
     set -euo pipefail
     kubectl -n {{ gitops_ns }} annotate application {{ quote(app) }} argocd.argoproj.io/refresh=hard --overwrite >/dev/null
+    # Pass the app's own sync options (ServerSideApply=true and others): a manual
+    # operation without them is a client-side apply, which keeps fields that the
+    # chart removed.
+    opts=$(kubectl -n {{ gitops_ns }} get application {{ quote(app) }} -o json | jq -c '.spec.syncPolicy.syncOptions // []')
     kubectl -n {{ gitops_ns }} patch application {{ quote(app) }} --type merge \
-      -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}' >/dev/null
+      -p "$(jq -nc --argjson o "$opts" '{operation:{initiatedBy:{username:"admin"},sync:{syncOptions:$o}}}')" >/dev/null
     # Give the controller time to start the operation before we poll it.
     sleep 5
     for _ in $(seq 1 60); do
@@ -49,6 +53,10 @@ sync app:
     done
     kubectl -n {{ gitops_ns }} get application {{ quote(app) }} \
       -o custom-columns='NAME:.metadata.name,OPERATION:.status.operationState.phase,SYNC:.status.sync.status,HEALTH:.status.health.status,REVISION:.status.sync.revision'
+    sync=$(kubectl -n {{ gitops_ns }} get application {{ quote(app) }} -o jsonpath='{.status.sync.status}')
+    if [[ "$sync" != "Synced" ]]; then
+      echo "Warning: the app is $sync after the sync; check the diff in ArgoCD." >&2
+    fi
 
 # List ArgoCD apps that are not Synced and Healthy
 apps:
