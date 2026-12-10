@@ -1,0 +1,19 @@
+repositories: []  # No external repos for local chart
+
+releases:
+  - name: mikrotik-exporter
+    namespace: observability
+    chart: ./helm-chart
+    wait: true
+    timeout: 300
+    values:
+      - router:
+          name: rt01
+          host: 172.16.40.1  # rt01 on VLAN 40; API open to kube1-3 only
+          port: 8728
+          username: {{ fetchSecretValue "ref+vault://kv/observability/mikrotik-exporter#MIKROTIK_USER" | quote }}
+          password: {{ fetchSecretValue "ref+vault://kv/observability/mikrotik-exporter#MIKROTIK_PASSWORD" | quote }}
+          useSsl: false  # api-ssl needs a certificate on rt01 first
+
+        serviceMonitor:
+          enabled: true
