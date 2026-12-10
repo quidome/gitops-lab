@@ -119,6 +119,23 @@ prometheus:
     podMonitorSelector: {}
     podMonitorNamespaceSelector: {}
 
+    # Node exporter on hosts outside the cluster. Same job name as the
+    # in-cluster DaemonSet, so the node dashboard and node alerts cover them.
+    # Not here: nas (truenas-exporter), sim-lachesis (not ours).
+    additionalScrapeConfigs:
+      - job_name: node-exporter
+        static_configs:
+          - targets: ["172.16.40.78:9100"]
+            labels: {host: net1}
+          - targets: ["172.16.40.79:9100"]
+            labels: {host: net2}
+          - targets: ["172.16.40.32:9100"]
+            labels: {host: pve1}
+          - targets: ["172.16.40.33:9100"]
+            labels: {host: pve2}
+          - targets: ["172.16.40.34:9100"]
+            labels: {host: pve3}
+
     # PrometheusRule discovery
     ruleSelectorNilUsesHelmValues: false
     ruleSelector: {}
