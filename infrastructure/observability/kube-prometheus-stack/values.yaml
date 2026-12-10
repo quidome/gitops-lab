@@ -4,9 +4,46 @@
 
 defaultRules:
   create: true  # Include default PrometheusRules (alerts)
+  # Replaced by the rules in node-memory below (other threshold for Proxmox hosts)
+  disabled:
+    NodeMemoryHighUtilization: true
 
 # Own rules for platform parts that have no chart of their own
 additionalPrometheusRulesMap:
+  # NodeMemoryHighUtilization from the chart, with 95% instead of 90% for the
+  # Proxmox hosts (label host=pveN, from additionalScrapeConfigs). A VM with PCI
+  # passthrough has all its memory locked on the host, so a high "used" value
+  # is normal there; kube1 on pve1 leaves the host about 1.5 GB.
+  node-memory:
+    groups:
+      - name: node-memory
+        rules:
+          - alert: NodeMemoryHighUtilization
+            expr: |
+              100 - (node_memory_MemAvailable_bytes{job="node-exporter",host!~"pve.+"} / node_memory_MemTotal_bytes{job="node-exporter",host!~"pve.+"} * 100) > 90
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: Host is running out of memory.
+              description: >-
+                Memory is filling up at {{ $labels.instance }}, has been above 90% for
+                the last 15 minutes, is currently at {{ printf "%.2f" $value }}%.
+              runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodememoryhighutilization
+          - alert: NodeMemoryHighUtilization
+            expr: |
+              100 - (node_memory_MemAvailable_bytes{job="node-exporter",host=~"pve.+"} / node_memory_MemTotal_bytes{job="node-exporter",host=~"pve.+"} * 100) > 95
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: Proxmox host is running out of memory.
+              description: >-
+                Memory is filling up at {{ $labels.host }}, has been above 95% for
+                the last 15 minutes, is currently at {{ printf "%.2f" $value }}%.
+                VM memory is locked (PCI passthrough); if the host runs out, the
+                OOM killer stops the largest VM.
+              runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodememoryhighutilization
   # k3s client and server certificates live 365 days. k3s renews them only when
   # it starts and they expire within 120 days. Needs --supervisor-metrics on the
   # k3s server (nixos-config): k3s then adds k3s_certificate_expiration_seconds
