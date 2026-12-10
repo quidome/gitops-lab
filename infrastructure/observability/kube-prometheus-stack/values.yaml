@@ -321,6 +321,12 @@ grafana:
         revision: 31
         datasource: Prometheus
 
+      # MikroTik rt01 (mikrotik-exporter, MKTXP)
+      mikrotik-mktxp:
+        gnetId: 13679
+        revision: 32
+        datasource: Prometheus
+
       # Kubernetes pods
       kubernetes-pods:
         gnetId: 6417

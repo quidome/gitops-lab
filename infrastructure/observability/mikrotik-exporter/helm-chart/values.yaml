@@ -1,0 +1,66 @@
+# Image configuration
+image:
+  repository: ghcr.io/akpw/mktxp
+  tag: "2.1.1"
+  pullPolicy: IfNotPresent
+
+# Router connection (RouterOS API). The user needs a group with the
+# policies read and api only.
+router:
+  name: rt01
+  host: ""       # Required: address of the router
+  port: 8728
+  username: ""   # Required
+  password: ""   # Required
+  useSsl: false
+
+# Resource limits
+resources:
+  requests:
+    cpu: 20m
+    memory: 128Mi
+  limits:
+    memory: 128Mi
+
+# Probes (TCP: /metrics would query the router on every probe)
+livenessProbe:
+  tcpSocket:
+    port: metrics
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 5
+
+readinessProbe:
+  tcpSocket:
+    port: metrics
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 49090
+  targetPort: 49090
+
+# ServiceMonitor configuration
+serviceMonitor:
+  enabled: false
+  interval: 60s
+  scrapeTimeout: 30s
+  labels: {}
+
+# Security context (pod-level); uid 1000 is the user in the image
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+# Pod annotations
+podAnnotations: {}
+
+# Node selector, affinity, tolerations
+nodeSelector: {}
+affinity: {}
+tolerations: []
