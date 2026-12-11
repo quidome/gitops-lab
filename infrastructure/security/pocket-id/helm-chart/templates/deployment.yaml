@@ -56,6 +56,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            # Pocket ID downloads its database upgrade tool here when it
+            # starts on a database of an earlier major version.
+            - name: cache
+              mountPath: /app/cache
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -67,4 +71,6 @@ spec:
               - key: {{ .Values.app.encryptionKeySecretKey }}
                 path: encryption-key
         - name: tmp
+          emptyDir: {}
+        - name: cache
           emptyDir: {}
