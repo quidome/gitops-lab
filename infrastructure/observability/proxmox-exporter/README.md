@@ -100,11 +100,8 @@ kubectl port-forward -n observability svc/kube-prometheus-stack-prometheus 9090:
    kubectl exec -n observability statefulset/prometheus-kube-prometheus-stack-prometheus -- \
      wget -q -O- 'http://localhost:9090/api/v1/query?query=up{job="proxmox-exporter"}'
    ```
-4. Manually import dashboard from Grafana.com:
-   - Go to Grafana > Dashboards > New > Import
-   - Enter dashboard ID: 10347
-   - Select Prometheus datasource
-   - Import
+4. Open the dashboard "Proxmox cluster" (folder Infrastructure). It comes from
+   `helm-chart/dashboards/proxmox-cluster.json` (ConfigMap with label `grafana_dashboard: "1"`).
 
 ### Authentication errors (401 Unauthorized)
 

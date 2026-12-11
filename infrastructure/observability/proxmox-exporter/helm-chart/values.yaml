@@ -53,9 +53,6 @@ serviceMonitor:
 # Dashboard configuration
 dashboard:
   enabled: false
-  gnetId: 10347
-  revision: 1
-  datasource: Prometheus
   labels:
     grafana_dashboard: "1"
   annotations:
