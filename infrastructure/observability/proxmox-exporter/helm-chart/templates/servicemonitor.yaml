@@ -26,4 +26,25 @@ spec:
       action: replace
       targetLabel: instance
       replacement: {{ .Values.proxmox.host | quote }}
+  {{- /* Other cluster hosts: only the per-host metrics (VM config such as
+         onboot), which the exporter reads only on the host it connects to.
+         cluster=0, so the cluster-wide metrics come only from proxmox.host. */}}
+  {{- range .Values.proxmox.extraNodes }}
+  - port: metrics
+    interval: {{ $.Values.serviceMonitor.interval }}
+    scrapeTimeout: {{ $.Values.serviceMonitor.scrapeTimeout }}
+    path: /pve
+    params:
+      target:
+      - {{ . }}
+      cluster:
+      - "0"
+      node:
+      - "1"
+    relabelings:
+    - sourceLabels: [__address__]
+      action: replace
+      targetLabel: instance
+      replacement: {{ . | quote }}
+  {{- end }}
 {{- end }}

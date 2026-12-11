@@ -261,7 +261,7 @@
           "format": "table"
         },
         {
-          "expr": "max by (name) (pve_onboot_status{id=~\"qemu/.*\"} * on (id) group_left (name) pve_guest_info{node=~\"$node\"} or on (id) (pve_guest_info{node=~\"$node\"} * 0))",
+          "expr": "max by (name) (pve_onboot_status{id=~\"qemu/.*\"} * on (id) group_left (name) pve_guest_info{node=~\"$node\"})",
           "legendFormat": "",
           "refId": "E",
           "instant": true,

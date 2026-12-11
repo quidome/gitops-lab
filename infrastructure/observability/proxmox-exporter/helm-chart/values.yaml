@@ -11,6 +11,8 @@ proxmox:
   tokenName: "" # Required: prometheus (token name portion)
   tokenValue: "" # Required: UUID token value
   verifyTls: true  # Set false for self-signed certs
+  # Other hosts of the same cluster, scraped for per-host metrics only (cluster=0)
+  extraNodes: []
 
 # Resource limits
 resources:
