@@ -1,7 +1,7 @@
 # Image configuration
 image:
   repository: ghcr.io/akpw/mktxp
-  tag: "2.1.1"
+  tag: "2.2.0"
   pullPolicy: IfNotPresent
 
 # Router connection (RouterOS API). The user needs a group with the
