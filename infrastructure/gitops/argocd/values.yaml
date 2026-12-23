@@ -23,9 +23,9 @@ controller:
   resources:
     requests:
       cpu: 25m
-      memory: 2Gi
+      memory: 1Gi
     limits:
-      memory: 2Gi
+      memory: 1Gi
 
 dex:
   enabled: false
@@ -56,9 +56,9 @@ repoServer:
   resources:
     requests:
       cpu: 25m
-      memory: 1024Mi
+      memory: 512Mi
     limits:
-      memory: 1024Mi
+      memory: 512Mi
   extraContainers:
     - name: helmfile-plugin
       image: travisghansen/argo-cd-helmfile:v0.3.13
@@ -66,9 +66,9 @@ repoServer:
       resources:
         requests:
           cpu: 25m
-          memory: 2Gi
+          memory: 1Gi
         limits:
-          memory: 2Gi
+          memory: 1Gi
       env:
         - name: VAULT_ADDR
           value: "http://vault.security:8200"
