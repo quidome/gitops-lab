@@ -1,6 +1,6 @@
 image:
   repository: renovate/renovate
-  tag: "45.44"
+  tag: "45.46"
   pullPolicy: IfNotPresent
 
 cronjob:
