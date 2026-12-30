@@ -50,7 +50,8 @@ through internal DNS:
    verified.
 
 Client secrets must be stored in Vault using the existing application secret
-convention. Never place them in Helm values committed to Git.
+convention. Never place them in Helm values committed to Git. Exception: YouTrack
+reads its client secret only from its own settings, so it is not in Vault.
 
 ## Initial OIDC clients
 
@@ -64,6 +65,7 @@ Do not create a client secret until its Vault destination exists.
 | Vault | `https://vault.quido.me/ui/vault/auth/oidc/oidc/callback` | none; Vault UI does not configure RP-initiated logout | `openid profile email groups` | yes |
 | FreshRSS (deferred) | `https://rss.quido.me/i/oidc/` | not applicable until enabled | `openid profile email` | no |
 | Karma proof of concept | `https://alerts-sso.quido.me/oauth2/callback` | `https://alerts-sso.quido.me/` for an explicit `rd` logout | `openid profile email groups` | yes (`argocd-admins`, `argocd-readonly`) |
+| YouTrack (trial) | shown in the YouTrack module, see `docs/services/youtrack.md` | not recorded | `openid profile email groups` | yes, no group mapped yet |
 
 The Vault callback must be confirmed against the actual Vault OIDC auth mount
 before creating the client. FreshRSS remains deferred because native OIDC

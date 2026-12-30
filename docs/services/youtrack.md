@@ -23,8 +23,29 @@ operator and the agents use.
 Helm and ArgoCD do not delete these PVCs. The archives are not encrypted and are on the same NAS as
 the database. There is no alert on a failed backup yet.
 
+## Sign-in
+Users sign in with Pocket ID. The settings are in YouTrack, not in git:
+Administration > Access Management > Auth Modules > Pocket ID (type OpenID Connect).
+
+| Setting | Value |
+|---|---|
+| OIDC URL | `https://id.quido.me` (YouTrack finds the other addresses itself) |
+| Redirect URI | Shown in the module; registered in the Pocket ID client for YouTrack |
+| Scopes | `openid profile email groups` |
+| Claims | `sub` (identifier), `preferred_username`, `name`, `email`, `email_verified`, `picture`, `groups` |
+| User creation | On: the first sign-in makes the account |
+
+- The first sign-in with Pocket ID made a new account; it did not link to the local account `admin`.
+- Keep the local account `admin` and its password sign-in: it is the way in when Pocket ID is down.
+- Group mapping is not set up. When it is, YouTrack updates the groups only at sign-in.
+- After you remove a user in Pocket ID, also ban the account in YouTrack: YouTrack does not see the
+  removal by itself.
+
 ## Secrets
-None in Vault. The administrator password is set in the setup wizard; keep it in the password manager.
+None in Vault. Two are only in the YouTrack database, and so also in the backup archives:
+- The administrator password, set in the setup wizard. Keep it in the password manager.
+- The Pocket ID client secret. If it is lost or leaked, make a new one in Pocket ID and enter it in
+  the module.
 
 ## First start
 1. `just sync youtrack`
@@ -35,10 +56,8 @@ None in Vault. The administrator password is set in the setup wizard; keep it in
    recognition is off.
 5. Administration > Server Settings > Database Backup: location `/opt/youtrack/backups`, schedule
    `0 0 4 * * ?` (each night at 04:00), keep 7. Then select "Back up now".
-
-Optional, sign-in with Pocket ID: Administration > Access Management > Auth Modules > New module >
-OpenID Connect, with the address `https://id.quido.me`. YouTrack shows the redirect URI to register
-in Pocket ID. Keep the local administrator as a way in.
+6. Set up the sign-in with Pocket ID: in Auth Modules, select New module > OpenID Connect, and use the
+   values under "Sign-in". Then select Enable and Test login.
 
 ## Upgrade
 A new version changes the database. Going back to the old version needs a restore. Renovate makes a
