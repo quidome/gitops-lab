@@ -186,6 +186,8 @@ infrastructure/
 applications/
 ├── file-sharing/
 │   └── syncthing/         ✓ deployed
+├── productivity/
+│   └── youtrack/          ✓ trial, next to Vikunja (docs/services/youtrack.md)
 └── home-automation/
     ├── hass/              ✓ deployed (Home Assistant)
     ├── mosquitto/         ✓ deployed (MQTT broker)

@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: youtrack
+  labels:
+    app.kubernetes.io/name: youtrack
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: youtrack
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: youtrack
+    spec:
+      automountServiceAccountToken: false
+      # YouTrack closes its databases on SIGTERM; JetBrains advises 5 minutes.
+      terminationGracePeriodSeconds: 300
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 13001
+        runAsGroup: 13001
+        fsGroup: 13001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: youtrack
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: TZ
+              value: Europe/Amsterdam
+            - name: JETBRAINS_YOUTRACK_BASEURL
+              value: {{ .Values.baseUrl | quote }}
+            # Text recognition needs 2 GB more memory; the image turns it on. JetBrains
+            # does not document this variable: check the setting in the UI too.
+            - name: JETBRAINS_YOUTRACK_OCR_ENABLED
+              value: "false"
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          # JetBrains documents no health endpoint, so the probes only check the
+          # port. This also keeps the setup wizard reachable.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            failureThreshold: 5
+          volumeMounts:
+            - name: data
+              mountPath: /opt/youtrack/data
+              subPath: data
+            - name: data
+              mountPath: /opt/youtrack/conf
+              subPath: conf
+            - name: data
+              mountPath: /opt/youtrack/logs
+              subPath: logs
+            - name: backups
+              mountPath: /opt/youtrack/backups
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: youtrack-data
+        - name: backups
+          persistentVolumeClaim:
+            claimName: youtrack-backups

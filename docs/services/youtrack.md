@@ -1,0 +1,99 @@
+# YouTrack
+
+What YouTrack does **now**, for the operator. Updated with each change that changes it.
+
+## Purpose
+A trial of JetBrains YouTrack (task tracker) next to Vikunja. Vikunja stays the tracker that the
+operator and the agents use. Do not keep the only copy of anything here until a restore is tested.
+
+## Behaviour
+- Deployment `youtrack` in namespace `productivity`, chart `applications/productivity/youtrack`.
+  One pod, with the database inside it; there is no separate database server.
+- Address: `https://youtrack.quido.me`, internal gateway only.
+- Memory limit 4 GiB; Java takes half of it as heap. Text recognition must stay off: it needs
+  2 GB more.
+- Licence: free for up to 10 users.
+
+## Data
+| PVC | Storage class | Content |
+|---|---|---|
+| `youtrack-data` | `truenas-iscsi` | Folders `data` (database), `conf` and `logs`. The database must not be on NFS |
+| `youtrack-backups` | `truenas-nfs` | Archives of the built-in backup |
+
+Helm and ArgoCD do not delete these PVCs. The archives are not encrypted and are on the same NAS as
+the database. There is no alert on a failed backup yet.
+
+## Secrets
+None in Vault. The administrator password is set in the setup wizard; keep it in the password manager.
+
+## First start
+1. `just sync youtrack`
+2. Get the wizard address with its token:
+   `kubectl -n productivity logs deploy/youtrack | grep wizard_token`
+3. Open it, keep the base URL `https://youtrack.quido.me`, set the administrator, accept the licence.
+4. Administration > Server Settings > Global Settings > Internationalization: check that text
+   recognition is off.
+5. Administration > Server Settings > Database Backup: location `/opt/youtrack/backups`, schedule
+   `0 0 4 * * ?` (each night at 04:00), keep 7. Then select "Back up now".
+
+Optional, sign-in with Pocket ID: Administration > Access Management > Auth Modules > New module >
+OpenID Connect, with the address `https://id.quido.me`. YouTrack shows the redirect URI to register
+in Pocket ID. Keep the local administrator as a way in.
+
+## Upgrade
+A new version changes the database. Going back to the old version needs a restore. Renovate makes a
+separate pull request for YouTrack and does not merge it.
+1. Read the JetBrains upgrade notes for the new version.
+2. Select "Back up now", and check that the new archive is there.
+3. Merge the pull request, then `just sync youtrack`.
+
+## Recovery steps
+**Not tested yet.** They follow the
+[JetBrains restore procedure](https://www.jetbrains.com/help/youtrack/server/restore-docker-image-installation.html).
+Use the same image version that made the archive.
+1. Stop YouTrack, and wait until the pod is gone (up to 5 minutes):
+   ```bash
+   kubectl -n productivity scale deploy/youtrack --replicas=0
+   kubectl -n productivity wait --for=delete pod -l app.kubernetes.io/name=youtrack --timeout=360s
+   ```
+2. Set `ARCHIVE` to the archive name and `VERSION` to the image tag. This pod moves the old folders
+   aside (it deletes nothing) and restores the archive:
+   ```bash
+   kubectl -n productivity apply -f - <<EOF
+   apiVersion: v1
+   kind: Pod
+   metadata:
+     name: youtrack-restore
+   spec:
+     restartPolicy: Never
+     securityContext: {runAsUser: 13001, runAsGroup: 13001, fsGroup: 13001}
+     initContainers:
+       - name: move-old-data
+         image: jetbrains/youtrack:$VERSION
+         command: [sh, -c, 'set -e; cd /volume; old=old-\$(date +%s); mkdir \$old; mv data conf \$old/; mkdir data conf']
+         volumeMounts:
+           - {name: data, mountPath: /volume}
+     containers:
+       - name: restore
+         image: jetbrains/youtrack:$VERSION
+         args: [restore, /opt/youtrack/backups/$ARCHIVE]
+         volumeMounts:
+           - {name: data, mountPath: /opt/youtrack/data, subPath: data}
+           - {name: data, mountPath: /opt/youtrack/conf, subPath: conf}
+           - {name: data, mountPath: /opt/youtrack/logs, subPath: logs}
+           - {name: backups, mountPath: /opt/youtrack/backups}
+     volumes:
+       - name: data
+         persistentVolumeClaim: {claimName: youtrack-data}
+       - name: backups
+         persistentVolumeClaim: {claimName: youtrack-backups}
+   EOF
+   kubectl -n productivity logs -f youtrack-restore -c restore
+   ```
+3. When the pod is `Completed`: `kubectl -n productivity delete pod youtrack-restore`, then
+   `kubectl -n productivity scale deploy/youtrack --replicas=1`.
+4. Sign in and check the newest tasks. Delete the `old-*` folder only after that.
+
+## End of the trial
+Remove the folder `applications/productivity/youtrack`. ArgoCD keeps the running resources, so delete
+the Deployment, Service, HTTPRoute and PVCs by hand, and then the volumes on TrueNAS.

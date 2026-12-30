@@ -1,0 +1,30 @@
+image:
+  repository: jetbrains/youtrack
+  # An upgrade changes the database and cannot be undone without a restore.
+  # Read docs/services/youtrack.md before you change the tag.
+  tag: "2026.3.22691"
+  pullPolicy: IfNotPresent
+
+baseUrl: https://youtrack.quido.me
+
+service:
+  port: 80
+
+persistence:
+  # Database, configuration and logs. The database must not be on NFS.
+  data:
+    storageClass: truenas-iscsi
+    size: 10Gi
+  # Archives of the built-in scheduled backup.
+  backups:
+    storageClass: truenas-nfs
+    size: 10Gi
+
+# The Java heap takes 50% of the memory limit by default; JetBrains advises at
+# least 1.5 GB next to the heap.
+resources:
+  requests:
+    cpu: 200m
+    memory: 4Gi
+  limits:
+    memory: 4Gi
