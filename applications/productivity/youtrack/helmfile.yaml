@@ -1,0 +1,9 @@
+releases:
+  - name: youtrack
+    namespace: productivity
+    chart: ./helm-chart
+    values:
+      - values.yaml
+  - name: youtrack-resources
+    namespace: productivity
+    chart: ./resources

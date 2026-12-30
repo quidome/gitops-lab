@@ -50,6 +50,14 @@
       automergeType: 'pr',
     },
     {
+      // An upgrade changes the database, and needs a backup first. Own group, so
+      // that it does not block the automerge of the other images.
+      description: 'Review YouTrack updates by hand',
+      matchPackageNames: ['jetbrains/youtrack'],
+      groupName: 'youtrack',
+      automerge: false,
+    },
+    {
       description: 'Review major updates one by one',
       matchUpdateTypes: ['major'],
       automerge: false,

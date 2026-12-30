@@ -1,0 +1,19 @@
+{{- range $name, $volume := .Values.persistence }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: youtrack-{{ $name }}
+  labels:
+    app.kubernetes.io/name: youtrack
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ $volume.storageClass }}
+  resources:
+    requests:
+      storage: {{ $volume.size }}
+{{- end }}
