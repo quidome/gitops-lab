@@ -1,6 +1,6 @@
 # 0002 – Agent tasks in Vikunja with veans
 
-**Status**: valid
+**Status**: replaced by [0008](0008-agent-tasks-in-youtrack.md)
 **Date**: 2026-11-22
 
 ## Context
