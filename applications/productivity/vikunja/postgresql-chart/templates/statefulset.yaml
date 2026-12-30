@@ -9,7 +9,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "-3"
 spec:
   serviceName: {{ include "vikunja-postgresql.fullname" . }}-headless
-  replicas: 1
+  replicas: {{ .Values.replicas }}
   podManagementPolicy: OrderedReady
   updateStrategy:
     type: RollingUpdate

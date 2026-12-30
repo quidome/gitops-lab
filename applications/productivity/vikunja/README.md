@@ -4,6 +4,22 @@ Self-hosted task manager for family lists and software projects, deployed to
 the `productivity` namespace through the repository ApplicationSet and
 Helmfile plugin.
 
+## Status: stopped
+
+Vikunja and its database run with 0 pods since 2026-12-30, because the tasks moved to YouTrack
+(`docs/decisions/0008-agent-tasks-in-youtrack.md`). The volumes keep all data. It is removed later
+(PLA-72).
+
+To read old tasks, start the database first, then Vikunja:
+
+```bash
+kubectl -n productivity scale sts/vikunja-postgresql --replicas=1
+kubectl -n productivity rollout status sts/vikunja-postgresql
+kubectl -n productivity scale deploy/vikunja --replicas=1
+```
+
+To stop it again: `just sync vikunja`.
+
 ## Deployment contract
 
 - Upstream chart: `oci://ghcr.io/go-vikunja/helm-chart/vikunja` (wraps the

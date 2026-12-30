@@ -8,6 +8,9 @@ vikunja:
     pullPolicy: IfNotPresent
 
   controller:
+    # Stopped since 2026-12-30: the tasks are in YouTrack (decision 0008). Set
+    # this and `replicas` in the helmfile to 1 to read old tasks.
+    replicas: 0
     # Files volume is ReadWriteOnce (truenas-iscsi)
     strategy: Recreate
 

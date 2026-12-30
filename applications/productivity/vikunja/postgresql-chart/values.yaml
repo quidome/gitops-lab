@@ -1,5 +1,7 @@
 fullnameOverride: vikunja-postgresql
 
+replicas: 1
+
 # Official PostgreSQL 16 Alpine image, pinned to the multi-architecture
 # manifest digest resolved from Docker Hub.
 image:

@@ -4,7 +4,7 @@ What YouTrack does **now**, for the operator. Updated with each change that chan
 
 ## Purpose
 JetBrains YouTrack, the task tracker of the operator, the household and the coding agents (decision
-0008). It replaces Vikunja, which stays for some weeks to read old tasks.
+0008). It replaces Vikunja, which is stopped but keeps its data (PLA-72).
 
 ## Behaviour
 - Deployment `youtrack` in namespace `productivity`, chart `applications/productivity/youtrack`.

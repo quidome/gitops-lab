@@ -19,7 +19,8 @@ releases:
     wait: true
     timeout: 900
     values:
-      - postgres:
+      - replicas: 0
+        postgres:
           password: {{ .Values.postgresPassword | quote }}
   - name: vikunja
     namespace: productivity
