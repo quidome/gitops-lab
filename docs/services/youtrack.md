@@ -37,9 +37,23 @@ Administration > Access Management > Auth Modules > Pocket ID (type OpenID Conne
 
 - The first sign-in with Pocket ID made a new account; it did not link to the local account `admin`.
 - Keep the local account `admin` and its password sign-in: it is the way in when Pocket ID is down.
-- Group mapping is not set up. When it is, YouTrack updates the groups only at sign-in.
 - After you remove a user in Pocket ID, also ban the account in YouTrack: YouTrack does not see the
   removal by itself.
+
+### Groups
+The Pocket ID client allows only the groups `household` and `operators`: that decides who can sign in.
+Each group is linked to a YouTrack group with the same name (tab Group Mapping of the module):
+
+| Group | Rights in YouTrack |
+|---|---|
+| `operators` | Role System Admin, global |
+| `household` | No global role. Add the group to the team of each project that the household shares |
+
+- YouTrack updates the membership only at sign-in. It also removes people who are not in the Pocket ID
+  group, so do not add people by hand to a linked group.
+- The local account `admin` has its own administrator role, outside these groups.
+- **New household member:** add them to `household` in Pocket ID. The first sign-in makes the account and
+  sets the group. The free licence stops at 10 users.
 
 ## Secrets
 None in Vault. Two are only in the YouTrack database, and so also in the backup archives:
@@ -57,7 +71,7 @@ None in Vault. Two are only in the YouTrack database, and so also in the backup 
 5. Administration > Server Settings > Database Backup: location `/opt/youtrack/backups`, schedule
    `0 0 4 * * ?` (each night at 04:00), keep 7. Then select "Back up now".
 6. Set up the sign-in with Pocket ID: in Auth Modules, select New module > OpenID Connect, and use the
-   values under "Sign-in". Then select Enable and Test login.
+   values under "Sign-in". Then select Enable and Test login. Make the two groups and link them.
 
 ## Upgrade
 A new version changes the database. Going back to the old version needs a restore. Renovate makes a
