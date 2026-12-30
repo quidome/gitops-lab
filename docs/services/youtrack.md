@@ -4,7 +4,7 @@ What YouTrack does **now**, for the operator. Updated with each change that chan
 
 ## Purpose
 A trial of JetBrains YouTrack (task tracker) next to Vikunja. Vikunja stays the tracker that the
-operator and the agents use. Do not keep the only copy of anything here until a restore is tested.
+operator and the agents use.
 
 ## Behaviour
 - Deployment `youtrack` in namespace `productivity`, chart `applications/productivity/youtrack`.
@@ -48,9 +48,14 @@ separate pull request for YouTrack and does not merge it.
 3. Merge the pull request, then `just sync youtrack`.
 
 ## Recovery steps
-**Not tested yet.** They follow the
+They follow the
 [JetBrains restore procedure](https://www.jetbrains.com/help/youtrack/server/restore-docker-image-installation.html).
 Use the same image version that made the archive.
+
+Tested on 2026-12-30 with version 2026.3.22691: the archive was restored into a temporary pod with
+empty storage, YouTrack started, and the operator found the issues in it. **Not tested**: the steps
+below as a whole, which move the old data aside on the real volume.
+
 1. Stop YouTrack, and wait until the pod is gone (up to 5 minutes):
    ```bash
    kubectl -n productivity scale deploy/youtrack --replicas=0
