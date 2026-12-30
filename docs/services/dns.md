@@ -80,7 +80,7 @@ The internal answer for `quido.me` names is the address of the internal gateway
 - The Technitium admin logins of net1 and net2 are not in this repository or in Vault.
 
 ## Recovery steps
-These steps must work when the cluster and Vikunja are down.
+These steps must work when the cluster and YouTrack are down.
 
 ### pve2 (net1) down
 - lan and srv clients use net2. A client that has only net1 in its DHCP lease has no DNS until

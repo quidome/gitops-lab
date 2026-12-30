@@ -3,8 +3,8 @@
 What YouTrack does **now**, for the operator. Updated with each change that changes it.
 
 ## Purpose
-A trial of JetBrains YouTrack (task tracker) next to Vikunja. Vikunja stays the tracker that the
-operator and the agents use.
+JetBrains YouTrack, the task tracker of the operator, the household and the coding agents (decision
+0008). It replaces Vikunja, which stays for some weeks to read old tasks.
 
 ## Behaviour
 - Deployment `youtrack` in namespace `productivity`, chart `applications/productivity/youtrack`.
@@ -21,7 +21,7 @@ operator and the agents use.
 | `youtrack-backups` | `truenas-nfs` | Archives of the built-in backup |
 
 Helm and ArgoCD do not delete these PVCs. The archives are not encrypted and are on the same NAS as
-the database. There is no alert on a failed backup yet.
+the database (PLA-71, PLA-13). There is no alert on a failed backup yet (PLA-70).
 
 ## Sign-in
 Users sign in with Pocket ID. The settings are in YouTrack, not in git:
@@ -54,6 +54,20 @@ Each group is linked to a YouTrack group with the same name (tab Group Mapping o
 - The local account `admin` has its own administrator role, outside these groups.
 - **New household member:** add them to `household` in Pocket ID. The first sign-in makes the account and
   sets the group. The free licence stops at 10 users.
+
+## Agents
+Coding agents use the MCP server of YouTrack, `https://youtrack.quido.me/mcp`, as the local user
+`claude-bot`. The user is not in a linked group. Add it to the team of each project that agents work in.
+
+Once on each workstation:
+```bash
+claude mcp add -s user --transport http youtrack https://youtrack.quido.me/mcp \
+  --header "Authorization: Bearer $(gopass show -o personal/apitoken/youtrack/claude-bot)" >/dev/null
+claude mcp get youtrack | grep Status
+```
+Claude Code keeps the token as plain text in `~/.claude.json`. For a new token: make it in the profile of
+`claude-bot` (Account Security, scope YouTrack), update gopass, run `claude mcp remove -s user youtrack`
+and add it again. Delete the old token.
 
 ## Secrets
 None in Vault. Two are only in the YouTrack database, and so also in the backup archives:
@@ -131,7 +145,3 @@ below as a whole, which move the old data aside on the real volume.
 3. When the pod is `Completed`: `kubectl -n productivity delete pod youtrack-restore`, then
    `kubectl -n productivity scale deploy/youtrack --replicas=1`.
 4. Sign in and check the newest tasks. Delete the `old-*` folder only after that.
-
-## End of the trial
-Remove the folder `applications/productivity/youtrack`. ArgoCD keeps the running resources, so delete
-the Deployment, Service, HTTPRoute and PVCs by hand, and then the volumes on TrueNAS.
