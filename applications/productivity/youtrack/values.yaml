@@ -2,7 +2,7 @@ image:
   repository: jetbrains/youtrack
   # An upgrade changes the database and cannot be undone without a restore.
   # Read docs/services/youtrack.md before you change the tag.
-  tag: "2026.3.22691"
+  tag: "2026.3.22800"
   pullPolicy: IfNotPresent
 
 baseUrl: https://youtrack.quido.me
